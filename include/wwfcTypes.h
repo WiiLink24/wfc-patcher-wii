@@ -12,13 +12,13 @@ extern "C" {
 #include "wwfcConstants.h"
 #include "wwfcInteger.h"
 
-typedef struct wwfc_payload_header wwfc_payload_header_t;
+typedef struct wwfc_payload_header    wwfc_payload_header_t;
 typedef struct wwfc_payload_header_ex wwfc_payload_header_ex_t;
-typedef struct wwfc_payload_info wwfc_payload_info_t;
-typedef struct wwfc_payload_info_ex wwfc_payload_info_ex_t;
-typedef struct wwfc_payload wwfc_payload_t;
-typedef struct wwfc_payload_ex wwfc_payload_ex_t;
-typedef struct wwfc_patch wwfc_patch_t;
+typedef struct wwfc_payload_info      wwfc_payload_info_t;
+typedef struct wwfc_payload_info_ex   wwfc_payload_info_ex_t;
+typedef struct wwfc_payload           wwfc_payload_t;
+typedef struct wwfc_payload_ex        wwfc_payload_ex_t;
+typedef struct wwfc_patch             wwfc_patch_t;
 
 typedef wwfc_uint8_t wwfc_patch_type_t;
 typedef wwfc_uint8_t wwfc_patch_level_t;
@@ -30,23 +30,23 @@ typedef wwfc_int32_t (*wwfc_payload_entry_t)(struct wwfc_payload*);
 typedef wwfc_int32_t (*wwfc_function_exec_t)(wwfc_function_t function, ...);
 
 struct wwfc_payload_header {
-    wwfc_uint8_t magic[0xC]; // Always "WWFC/Payload"
+    wwfc_uint8_t  magic[0xC]; // Always "WWFC/Payload"
     wwfc_uint32_t total_size;
-    wwfc_uint8_t signature[0x100]; // RSA-2048 signature
+    wwfc_uint8_t  signature[0x100]; // RSA-2048 signature
 };
 
 struct wwfc_payload_header_ex {
     wwfc_uint8_t magic[0xC]; // Always "WWFC/Payload"
-    void* end;
+    void*        end;
     wwfc_uint8_t signature[0x100]; // RSA-2048 signature
 };
 
 struct wwfc_payload_info {
-    wwfc_uint32_t format_version; // Payload format version
+    wwfc_uint32_t format_version;        // Payload format version
     wwfc_uint32_t format_version_compat; // Minimum payload format version that
                                          // this payload is compatible with
-    wwfc_uint8_t name[0xC]; // Payload name (e.g. "RMCPD00")
-    wwfc_uint32_t version; // Payload version
+    wwfc_uint8_t  name[0xC];             // Payload name (e.g. "RMCPD00")
+    wwfc_uint32_t version;               // Payload version
     wwfc_uint32_t got_start;
     wwfc_uint32_t got_end;
     wwfc_uint32_t fixup_start;
@@ -57,39 +57,39 @@ struct wwfc_payload_info {
     wwfc_uint32_t entry_point_no_got;
     wwfc_uint32_t function_exec;
     wwfc_uint32_t must_be_zero[0x14 / 4];
-    wwfc_uint8_t build_timestamp[0x20];
+    wwfc_uint8_t  build_timestamp[0x20];
 };
 
 struct wwfc_payload_info_ex {
-    wwfc_uint32_t format_version; // Payload format version
+    wwfc_uint32_t format_version;        // Payload format version
     wwfc_uint32_t format_version_compat; // Minimum payload format version that
                                          // this payload is compatible with
-    wwfc_uint8_t name[0xC]; // Payload name (e.g. "RMCPD00")
-    wwfc_uint32_t version; // Payload version
-    wwfc_uint32_t* got_start;
-    wwfc_uint32_t* got_end;
-    wwfc_uint32_t* fixup_start;
-    wwfc_uint32_t* fixup_end;
-    wwfc_patch_t* patch_list_offset;
-    wwfc_patch_t* patch_list_end;
+    wwfc_uint8_t         name[0xC];      // Payload name (e.g. "RMCPD00")
+    wwfc_uint32_t        version;        // Payload version
+    wwfc_uint32_t*       got_start;
+    wwfc_uint32_t*       got_end;
+    wwfc_uint32_t*       fixup_start;
+    wwfc_uint32_t*       fixup_end;
+    wwfc_patch_t*        patch_list_offset;
+    wwfc_patch_t*        patch_list_end;
     wwfc_payload_entry_t entry_point;
     wwfc_payload_entry_t entry_point_no_got;
     wwfc_function_exec_t function_exec;
-    wwfc_uint32_t must_be_zero[0x14 / 4];
-    wwfc_uint8_t build_timestamp[0x20];
+    wwfc_uint32_t        must_be_zero[0x14 / 4];
+    wwfc_uint8_t         build_timestamp[0x20];
 };
 
 struct wwfc_payload {
     wwfc_payload_header_t header;
-    wwfc_uint8_t salt[WWFC_SHA256_DIGEST_SIZE];
-    wwfc_payload_info_t info;
+    wwfc_uint8_t          salt[WWFC_SHA256_DIGEST_SIZE];
+    wwfc_payload_info_t   info;
 };
 
 struct wwfc_payload_ex {
     wwfc_payload_header_ex_t header;
-    wwfc_uint8_t salt[WWFC_SHA256_DIGEST_SIZE];
-    wwfc_payload_info_ex_t info;
-} _;
+    wwfc_uint8_t             salt[WWFC_SHA256_DIGEST_SIZE];
+    wwfc_payload_info_ex_t   info;
+};
 
 enum wwfc_patch_type {
     /**
@@ -194,11 +194,11 @@ enum wwfc_patch_level {
 
 struct wwfc_patch {
     wwfc_patch_level_t level;
-    wwfc_patch_type_t type;
-    wwfc_uint8_t reserved[2];
-    wwfc_uint32_t address;
-    wwfc_uint32_t arg0;
-    wwfc_uint32_t arg1;
+    wwfc_patch_type_t  type;
+    wwfc_uint8_t       reserved[2];
+    wwfc_uint32_t      address;
+    wwfc_uint32_t      arg0;
+    wwfc_uint32_t      arg1;
 };
 
 enum wwfc_function {
@@ -248,7 +248,7 @@ enum wwfc_key {
 
 enum wwfc_boolean {
     WWFC_BOOLEAN_FALSE = 0,
-    WWFC_BOOLEAN_TRUE = 1,
+    WWFC_BOOLEAN_TRUE  = 1,
     WWFC_BOOLEAN_RESET = 2,
 };
 
