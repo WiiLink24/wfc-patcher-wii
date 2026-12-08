@@ -3,6 +3,7 @@
 #if RMC
 
 #  include "import/mkw/item/ItemType.hpp"
+#  include "import/mkw/net/NetManager.hpp"
 #  include "wwfcLibC.hpp"
 
 namespace wwfc::mkw
@@ -19,7 +20,9 @@ public:
                 ITEM_USED       = 1,
                 ITEM_THROWN     = 2,
                 ITEM_OBJECT_HIT = 3,
+                UNKNOWN_4       = 4,
                 ITEM_LOCKED_ON  = 5,
+                UNKNOWN_6       = 6,
                 ITEM_DROPPED    = 7,
             };
 
@@ -78,7 +81,8 @@ public:
 
                 switch (item) {
                 case EItemGeoObjType::KUMO: {
-                    return this->playerAid == playerAid;
+                    u8 aid = NetManager::Instance()->m_playerNumToAidMap[playerNum];
+                    return aid != 0xFF && aid == playerAid;
                 }
                 default: {
                     return true;
@@ -87,7 +91,7 @@ public:
             }
 
             /* 0x00 */ u8 _00[0x02 - 0x00];
-            /* 0x02 */ u8 playerAid;
+            /* 0x02 */ u8 playerNum;
         };
 
         static_assert(sizeof(ItemUsedEvent) == 0x03);
@@ -152,11 +156,41 @@ public:
 
     static u8 GetEventDataSize(u8 itemObject, Packet::EventInfo::EEventType eventType)
     {
-        [[gnu::longcall]] u8 GetEventDataSize(
-            u8 itemObject, Packet::EventInfo::EEventType eventType
-        ) AT(RMCXD_PORT(0x8079D76C, 0x80794760, 0x8079CDD8, 0x8078BB2C, 0x8079DD00));
+        using enum Packet::EventInfo::EEventType;
+        using enum EItemGeoObjType;
 
-        return GetEventDataSize(itemObject, eventType);
+        switch (eventType) {
+        default:
+        case NO_EVENT:
+            return 0x0;
+
+        case ITEM_USED:
+            return 0x3;
+
+        case ITEM_THROWN:
+            switch (static_cast<EItemGeoObjType>(itemObject)) {
+            default:
+                return 0x14;
+
+            case KOURA_RED:
+            case KOURA_BLUE:
+            case BOMHEI:
+                return 0x15;
+            }
+
+        case UNKNOWN_4:
+            return 0x5;
+
+        case ITEM_OBJECT_HIT:
+        case ITEM_DROPPED:
+            return 0x14;
+
+        case ITEM_LOCKED_ON:
+            return 0x5;
+
+        case UNKNOWN_6:
+            return 0x4;
+        }
     }
 
     static NetEventHandler* Instance()

@@ -204,9 +204,11 @@ private:
     /* 0x00E8 */ EJoinType      m_joinType;
     /* 0x00EC */ u8             _00EC[0x291C - 0x00EC];
     /* 0x291C */ int            m_currentConnectionInfoIndex;
-    /* 0x2920 */ u8             _2920[0x29B0 - 0x2920];
-
+    
 public:
+    /* 0x2920 */ u8 m_playerNumToAidMap[12];
+    /* 0x292C */ u8 _292C[0x29B0 - 0x292C];
+
     /* 0x29B0 */ u32 _29B0;
     /* 0x29B4 */ u32 _29B4;
     /* 0x29B8 */ u32 _29B8;

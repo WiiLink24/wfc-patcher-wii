@@ -1,8 +1,8 @@
 #pragma once
 
 #ifndef WWFC_PAYLOAD_MAJOR
-#  define WWFC_PAYLOAD_MAJOR 0
-#  define WWFC_PAYLOAD_MINOR 3
+#  define WWFC_PAYLOAD_MAJOR 1
+#  define WWFC_PAYLOAD_MINOR 0
 #  define WWFC_PAYLOAD_BETA 1
 #endif
 
