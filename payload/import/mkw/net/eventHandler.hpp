@@ -3,6 +3,7 @@
 #if RMC
 
 #  include "import/mkw/item.hpp"
+#  include "import/mkw/net/net.hpp"
 #  include "wwfcLibC.hpp"
 
 namespace wwfc::mkw::Net
@@ -19,7 +20,9 @@ public:
                 ItemUsed = 1,
                 ItemThrown = 2,
                 ItemObjectHit = 3,
+                Unknown4 = 4,
                 ItemLockedOn = 5,
+                Unknown6 = 6,
                 ItemDropped = 7,
             };
 
@@ -91,7 +94,9 @@ public:
 
                 switch (item) {
                 case ItemObject::ThunderCloud: {
-                    return this->playerAid == playerAid;
+                    u8 aid = NetController::Instance()
+                                 ->m_playerNumToAidMap[playerNum];
+                    return aid != 0xFF && aid == playerAid;
                 }
                 default: {
                     return true;
@@ -100,7 +105,7 @@ public:
             }
 
             /* 0x00 */ u8 _00[0x02 - 0x00];
-            /* 0x02 */ u8 playerAid;
+            /* 0x02 */ u8 playerNum;
         };
 
         static_assert(sizeof(ItemUsedEvent) == 0x03);
@@ -166,14 +171,41 @@ public:
     static u8
     GetEventDataSize(u8 itemObject, Packet::EventInfo::EventType eventType)
     {
-        [[gnu::longcall]] u8 GetEventDataSize(
-            u8 itemObject, Packet::EventInfo::EventType eventType
-        )
-            AT(RMCXD_PORT(
-                0x8079D76C, 0x80794760, 0x8079CDD8, 0x8078BB2C, DEMOTODO
-            ));
+        using enum Packet::EventInfo::EventType;
+        using enum Item::ItemObject;
 
-        return GetEventDataSize(itemObject, eventType);
+        switch (eventType) {
+        default:
+        case NoEvent:
+            return 0x0;
+
+        case ItemUsed:
+            return 0x3;
+
+        case ItemThrown:
+            switch (static_cast<Item::ItemObject>(itemObject)) {
+            default:
+                return 0x14;
+
+            case RedShell:
+            case BlueShell:
+            case Bob_omb:
+                return 0x15;
+            }
+
+        case Unknown4:
+            return 0x5;
+
+        case ItemObjectHit:
+        case ItemDropped:
+            return 0x14;
+
+        case ItemLockedOn:
+            return 0x5;
+
+        case Unknown6:
+            return 0x4;
+        }
     }
 
     static EventHandler* Instance()
